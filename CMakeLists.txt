@@ -16,8 +16,8 @@ FetchContent_MakeAvailable(JUCE)
 juce_add_plugin(ECOpto2A
     COMPANY_NAME "EC Audio"
     BUNDLE_ID com.ecaudio.opto2a
-    PLUGIN_MANUFACTURER_CODE ECAu
-    PLUGIN_CODE Op2A
+    PLUGIN_MANUFACTURER_CODE Ecau
+    PLUGIN_CODE Op2a
     FORMATS AU VST3
     PRODUCT_NAME "EC Opto 2A"
     DESCRIPTION "Optical compressor inspired by classic T4 opto compressors"
