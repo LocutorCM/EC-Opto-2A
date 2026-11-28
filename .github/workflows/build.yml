@@ -13,8 +13,8 @@ permissions:
 
 jobs:
   build-macos:
-    name: Build AU and VST3 (macOS Universal)
-    runs-on: macos-14
+    name: Build AU and VST3 (macOS 15 Universal)
+    runs-on: macos-15
     timeout-minutes: 45
     env:
       CMAKE_BUILD_PARALLEL_LEVEL: 2
