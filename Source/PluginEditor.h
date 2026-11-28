@@ -3,7 +3,7 @@
 #include "PluginProcessor.h"
 #include "VintageLookAndFeel.h"
 
-class Opto2AAudioProcessorEditor : public juce::AudioProcessorEditor
+class Opto2AAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit Opto2AAudioProcessorEditor(Opto2AAudioProcessor&);
@@ -13,9 +13,13 @@ public:
     void resized() override;
 
 private:
+    void timerCallback() override;
+    void updateControlReadouts();
+
     Opto2AAudioProcessor& audioProcessor;
     VintageLookAndFeel vintageLaf;
     juce::Slider gainSlider, peakReductionSlider;
+    juce::Label gainValueLabel, peakReductionValueLabel, inputLevelLabel;
     juce::ToggleButton limitToggle { "LIMIT" };
     VUMeterComponent vuMeter;
 
