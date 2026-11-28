@@ -1,0 +1,35 @@
+name: Build macOS plugins
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          brew update
+          brew install cmake ninja
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build AU and VST3
+        run: cmake --build build --config Release --parallel 2
+
+      - name: Upload plugin artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: EC-Opto-2A-macOS
+          path: |
+            build/ECOpto2A_artefacts/Release/AU/
+            build/ECOpto2A_artefacts/Release/VST3/
+          if-no-files-found: error
