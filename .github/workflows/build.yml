@@ -7,29 +7,61 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ec-opto-2a-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-macos:
+    name: Build AU and VST3 (macOS Universal)
     runs-on: macos-14
+    timeout-minutes: 45
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install build tools
+      - name: Check build tools
         run: |
-          brew update
-          brew install cmake ninja
+          xcode-select -p
+          cmake --version
+          ninja --version
+          clang++ --version
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
 
       - name: Build AU and VST3
         run: cmake --build build --config Release --parallel 2
 
+      - name: Verify plugin bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          AU_PATH="build/ECOpto2A_artefacts/Release/AU/EC Opto 2A.component"
+          VST3_PATH="build/ECOpto2A_artefacts/Release/VST3/EC Opto 2A.vst3"
+          test -d "$AU_PATH"
+          test -d "$VST3_PATH"
+          test -f "$AU_PATH/Contents/Info.plist"
+          test -f "$VST3_PATH/Contents/Info.plist"
+          echo "AU and VST3 bundles generated successfully."
+          file "$AU_PATH/Contents/MacOS/"*
+          file "$VST3_PATH/Contents/MacOS/"*
+
       - name: Upload plugin artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: EC-Opto-2A-macOS
+          name: EC-Opto-2A-macOS-Universal
           path: |
-            build/ECOpto2A_artefacts/Release/AU/
-            build/ECOpto2A_artefacts/Release/VST3/
+            build/ECOpto2A_artefacts/Release/AU/EC Opto 2A.component
+            build/ECOpto2A_artefacts/Release/VST3/EC Opto 2A.vst3
           if-no-files-found: error
+          compression-level: 6
