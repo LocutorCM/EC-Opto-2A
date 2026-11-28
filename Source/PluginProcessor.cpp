@@ -29,6 +29,7 @@ void Opto2AAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
         static_cast<juce::uint32>(getTotalNumOutputChannels())
     };
     optoDsp.prepare(spec);
+    inputPeakDb.store(-100.0f, std::memory_order_relaxed);
 }
 
 bool Opto2AAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
@@ -41,6 +42,18 @@ bool Opto2AAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) co
 void Opto2AAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
+
+    float inputPeak = 0.0f;
+    for (int channel = 0; channel < buffer.getNumChannels(); ++channel)
+    {
+        const auto* data = buffer.getReadPointer(channel);
+        for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
+            inputPeak = juce::jmax(inputPeak, std::abs(data[sample]));
+    }
+
+    inputPeakDb.store(juce::Decibels::gainToDecibels(inputPeak, -100.0f),
+                      std::memory_order_relaxed);
+
     const float gain = apvts.getRawParameterValue("gain")->load();
     const float peakRed = apvts.getRawParameterValue("peakReduction")->load();
     const bool isLimit = apvts.getRawParameterValue("limitMode")->load() > 0.5f;
