@@ -87,8 +87,7 @@ public:
             }
             else if (overDb >= kneeWidthDb * 0.5f)
             {
-                grDb = (overDb - kneeWidthDb * 0.5f) * (1.0f / ratio - 1.0f);
-                grDb += (kneeWidthDb * 0.25f) * (1.0f / ratio - 1.0f);
+                grDb = overDb * (1.0f / ratio - 1.0f);
             }
 
             maxGrInBlock = std::min(maxGrInBlock, grDb);
