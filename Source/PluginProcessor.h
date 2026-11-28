@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "OptoDSP.h"
+#include <atomic>
 
 class Opto2AAudioProcessor : public juce::AudioProcessor
 {
@@ -32,9 +33,11 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     float getCurrentGainReduction() const { return optoDsp.getGainReductionDb(); }
+    float getInputPeakDb() const { return inputPeakDb.load(std::memory_order_relaxed); }
 
 private:
     OptoDSP optoDsp;
+    std::atomic<float> inputPeakDb { -100.0f };
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Opto2AAudioProcessor)
 };
